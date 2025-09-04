@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .profile-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-item label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .profile-item input, .profile-item textarea {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .profile-item input:focus, .profile-item textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .checkin-section {
+            margin-bottom: 30px;
+        }
+
+        .checkin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .checkin-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .checkin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .checkin-card h4 {
+            color: #4facfe;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .checkin-date {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkin-date input {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .checkin-response {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .chart-section {
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .average-display {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .average-display h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .average-score {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .tables-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .table-container h3 {
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .section-title {
+            color: #374151;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .legend {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Student Data Tracker</h1>
+            <p>Track academic progress and goals</p>
+        </div>
+
+        <div class="content">
+            <!-- Student Profile Section -->
+            <div class="profile-section">
+                <h2 class="section-title">👤 Student Profile</h2>
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <label for="studentName">Student Name</label>
+                        <input type="text" id="studentName" placeholder="Enter student name">
+                    </div>
+                    <div class="profile-item">
+                        <label for="studentClass">Class</label>
+                        <input type="text" id="studentClass" placeholder="Enter class">
+                    </div>
+                    <div class="profile-item">
+                        <label for="teacherName">Teacher</label>
+                        <input type="text" id="teacherName" placeholder="Enter teacher name">
+                    </div>
+                    <div class="profile-item">
+                        <label for="careerGoal">Career Goal</label>
+                        <input type="text" id="careerGoal" placeholder="Enter career goal">
+                    </div>
+                </div>
+                <div class="profile-item">
+                    <label for="academicGoal">Academic SMART Goal</label>
+                    <textarea id="academicGoal" rows="3" placeholder="Enter specific, measurable, achievable, relevant, and time-bound academic goal"></textarea>
+                </div>
+            </div>
+
+            <!-- Check-in Prompts Section -->
+            <div class="checkin-section">
+                <h2 class="section-title">✅ Goal Check-ins</h2>
+                <div class="checkin-grid">
+                    <div class="checkin-card">
+                        <h4>Check-in #1</h4>
+                        <div class="checkin-date">
+                            <label>Date:</label>
+                            <input type="date" id="checkin1Date">
+                        </div>
+                        <textarea class="checkin-response" id="checkin1" placeholder="How are you progressing toward your academic goal? What steps have you taken?"></textarea>
+                    </div>
+                    <div class="checkin-card">
+                        <h4>Check-in #2</h4>
+                        <div class="checkin-date">
+                            <label>Date:</label>
+                            <input type="date" id="checkin2Date">
+                        </div>
+                        <textarea class="checkin-response" id="checkin2" placeholder="What challenges have you faced? How did you overcome them?"></textarea>
+                    </div>
+                    <div class="checkin-card">
+                        <h4>Check-in #3</h4>
+                        <div class="checkin-date">
+                            <label>Date:</label>
+                            <input type="date" id="checkin3Date">
+                        </div>
+                        <textarea class="checkin-response" id="checkin3" placeholder="Are you on track to meet your goal? What adjustments do you need to make?"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <h2 class="section-title">📈 Assessment Performance</h2>
+                
+                <div class="average-display">
+                    <h3>Cumulative Average (Excluding STAAR)</h3>
+                    <div class="average-score" id="averageScore">0%</div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #eab308;"></div>
+                        <span>Did Not Meet Low (0-30.9%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ca8a04;"></div>
+                        <span>Did Not Meet High (31-42.9%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #a855f7;"></div>
+                        <span>Approaches Low (43-48.9%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #7c3aed;"></div>
+                        <span>Approaches High (49-56.9%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #3b82f6;"></div>
+                        <span>Meets (57-83.9%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #16a34a;"></div>
+                        <span>Masters (84-100%)</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="assessmentChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="tables-section">
+                <!-- STAAR Results Table -->
+                <div class="table-container">
+                    <h3>🎯 Last Year's STAAR Test Results</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Percentage Score</th>
+                                <th>Date</th>
+                                <th>Performance Category</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>STAAR Reading</td>
+                                <td><input type="number" min="0" max="100" class="staar-score" data-index="0" placeholder="0-100"></td>
+                                <td><input type="date" class="staar-date" data-index="0"></td>
+                                <td><span class="performance-category" data-index="0" style="padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">-</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Other Assessments Table -->
+                <div class="table-container">
+                    <h3>📝 Other Assessments</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Percentage Score</th>
+                                <th>Date</th>
+                                <th>Performance Category</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assessmentTableBody">
+                            <!-- 14 rows will be generated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize assessment data
+        let assessmentData = Array(15).fill(0);
+        let chart;
+
+        // Test names for the chart labels - will be updated dynamically
+        let testNames = ['STAAR', 'Quiz 1', 'Quiz 2', 'Unit Test 1', 'Quiz 3', 'Quiz 4', 'Unit Test 2', 'Quiz 5', 'Quiz 6', 'Unit Test 3', 'Quiz 7', 'Quiz 8', 'Unit Test 4', 'Final Exam', 'Benchmark'];
+
+        // Performance categories and colors
+        function getPerformanceColor(score) {
+            if (score >= 0 && score <= 30.9) return '#eab308'; // Did not meet low - yellow
+            if (score >= 31 && score <= 42.9) return '#ca8a04'; // Did not meet high - dark yellow
+            if (score >= 43 && score <= 48.9) return '#a855f7'; // Approaches low - light purple
+            if (score >= 49 && score <= 56.9) return '#7c3aed'; // Approaches high - dark purple
+            if (score >= 57 && score <= 83.9) return '#3b82f6'; // Meets - light blue
+            if (score >= 84 && score <= 100) return '#16a34a'; // Masters - green
+            return '#6b7280'; // Default gray for no data
+        }
+
+        // Get performance category text
+        function getPerformanceCategory(score) {
+            if (score >= 0 && score <= 30.9) return 'Did Not Meet Low';
+            if (score >= 31 && score <= 42.9) return 'Did Not Meet High';
+            if (score >= 43 && score <= 48.9) return 'Approaches Low';
+            if (score >= 49 && score <= 56.9) return 'Approaches High';
+            if (score >= 57 && score <= 83.9) return 'Meets';
+            if (score >= 84 && score <= 100) return 'Masters';
+            return '-';
+        }
+
+        // Update performance category display
+        function updatePerformanceCategory(index, score) {
+            const categoryElement = document.querySelector(`.performance-category[data-index="${index}"]`);
+            if (categoryElement) {
+                const category = getPerformanceCategory(score);
+                const color = getPerformanceColor(score);
+                
+                categoryElement.textContent = category;
+                categoryElement.style.backgroundColor = score > 0 ? color : 'transparent';
+                categoryElement.style.color = score > 0 ? 'white' : '#6b7280';
+            }
+        }
+
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('assessmentChart').getContext('2d');
+            
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: testNames,
+                    datasets: [{
+                        label: 'Assessment Scores (%)',
+                        data: assessmentData,
+                        backgroundColor: assessmentData.map(score => getPerformanceColor(score)),
+                        borderColor: assessmentData.map(score => getPerformanceColor(score)),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update chart and average
+        function updateChart() {
+            chart.data.labels = testNames;
+            chart.data.datasets[0].data = assessmentData;
+            chart.data.datasets[0].backgroundColor = assessmentData.map(score => getPerformanceColor(score));
+            chart.data.datasets[0].borderColor = assessmentData.map(score => getPerformanceColor(score));
+            chart.update();
+            
+            // Calculate and update average (excluding STAAR test at index 0)
+            const validScores = assessmentData.slice(1).filter(score => score > 0);
+            const average = validScores.length > 0 ? 
+                (validScores.reduce((sum, score) => sum + score, 0) / validScores.length).toFixed(1) : 0;
+            
+            document.getElementById('averageScore').textContent = average + '%';
+        }
+
+        // Generate assessment table rows
+        function generateAssessmentTable() {
+            const tbody = document.getElementById('assessmentTableBody');
+            
+            for (let i = 1; i <= 14; i++) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="text" class="test-name" data-index="${i}" placeholder="${testNames[i]}" value="${testNames[i]}"></td>
+                    <td><input type="number" min="0" max="100" class="assessment-score" data-index="${i}" placeholder="0-100"></td>
+                    <td><input type="date" class="assessment-date" data-index="${i}"></td>
+                    <td><span class="performance-category" data-index="${i}" style="padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">-</span></td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
+
+        // Event listeners for score inputs
+        function setupEventListeners() {
+            // STAAR score input
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('staar-score')) {
+                    const index = parseInt(e.target.dataset.index);
+                    const score = parseFloat(e.target.value) || 0;
+                    assessmentData[index] = score;
+                    updateChart();
+                    updatePerformanceCategory(index, score);
+                }
+                
+                if (e.target.classList.contains('assessment-score')) {
+                    const index = parseInt(e.target.dataset.index);
+                    const score = parseFloat(e.target.value) || 0;
+                    assessmentData[index] = score;
+                    updateChart();
+                    updatePerformanceCategory(index, score);
+                }
+                
+                if (e.target.classList.contains('test-name')) {
+                    const index = parseInt(e.target.dataset.index);
+                    const testName = e.target.value || `Test ${index + 1}`;
+                    testNames[index] = testName;
+                    updateChart();
+                }
+            });
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            generateAssessmentTable();
+            initChart();
+            setupEventListeners();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9796d01847672e5d',t:'MTc1NjkxODkyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
+
